@@ -88,7 +88,7 @@ Points are not always integers between 0 and 1000. QLD 2026 scored an elapsed-ti
 
 ### Penalties and remarks
 
-The Points cell may contain one warning icon with a tooltip in `data-content`. Icons with the `penalty-points` class are scored penalties. All 62 sampled penalty tooltips end in `(N penalty points)`, and `N` may contain thousands separators, as in `(1,000 penalty points)`. The rest of the text is written by the scorer. Without such text, the tooltip only consists of `N penalty points`, as on two EuregioCup days. Numbers inside it are not reliable, as in `Start outside PEV interval (-60) (7 penalty points)`. Several items may be combined in one tooltip with a single total.
+The Points cell may contain one warning icon with a tooltip in `data-content`. Icons with the `penalty-points` class are scored penalties. All 62 sampled penalty tooltips end in `(N penalty points)`, and `N` may contain thousands separators, as in `(1,000 penalty points)`. A single point is written as `(1 penalty point)`. The rest of the text is written by the scorer. Without such text, the tooltip only consists of `N penalty points`, as on two EuregioCup days. Numbers inside it are not reliable, as in `Start outside PEV interval (-60) (7 penalty points)`. Several items may be combined in one tooltip with a single total.
 
 Icons without the `penalty-points` class carry remarks without points, such as first-offence warnings, notes about secondary loggers, or `DNF`.
 

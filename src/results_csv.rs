@@ -160,11 +160,16 @@ fn remark(cell: ElementRef) -> Result<(String, String), Box<dyn Error>> {
         return Ok((remark, String::new()));
     }
 
-    let points = match remark.strip_suffix(" penalty points)") {
+    let points = match remark.strip_suffix(')') {
         Some(rest) => rest.rsplit_once('(').map(|(_, points)| points),
-        None => remark.strip_suffix(" penalty points"),
+        None => Some(remark.as_str()),
     };
     let penalty_points = points
+        .and_then(|points| {
+            points
+                .strip_suffix(" penalty points")
+                .or_else(|| points.strip_suffix(" penalty point"))
+        })
         .and_then(|points| points.replace(',', "").parse::<f64>().ok())
         .ok_or_else(|| format!("Unexpected penalty {remark:?}"))?;
     Ok((remark, penalty_points.to_string()))
@@ -241,6 +246,23 @@ mod tests {
             .find(|line| line.contains("Drew Stone"))
             .unwrap();
         insta::assert_snapshot!(row, @r#"9,WUD,Drew Stone,,Adelaide University Gliding Club,,LS 3,1074,12:34:19,16:08:41,3:34:22,120.3138431037144,429.854625,-183,-1829966.1496334,1000,"1,000 penalty points""#);
+    }
+
+    #[test]
+    fn test_results_csv_with_single_penalty_point() {
+        for remark in ["Altitude départ (1 penalty point)", "1 penalty point"] {
+            let html = include_str!("../tests/fixtures/day-penalties.html").replacen(
+                "Outside Competition Area (1,000 penalty points)",
+                remark,
+                1,
+            );
+            let csv = results_csv(&html).unwrap().unwrap();
+            let row = csv
+                .lines()
+                .find(|line| line.contains("Drew Stone"))
+                .unwrap();
+            assert!(row.ends_with(&format!(",1,{remark}")), "{row}");
+        }
     }
 
     #[test]
