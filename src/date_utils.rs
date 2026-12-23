@@ -2,9 +2,13 @@ use jiff::civil::Date;
 
 /// Converts a jiff Date to a three-character IGC filename date format.
 ///
-/// Format: `{last_digit_of_year}{month}{day_character}`
+/// Format: `{last_digit_of_year}{month_character}{day_character}`
 ///
-/// where `day_character` is:
+/// where `month_character` is:
+/// - Digits 1-9 for January to September
+/// - Letters A-C for October to December (A=10, B=11, C=12)
+///
+/// and `day_character` is:
 /// - Digits 1-9 for days 1-9
 /// - Letters A-V for days 10-31 (A=10, B=11, ..., J=19, ..., V=31)
 pub fn date_to_igc_filename_prefix(date: Date) -> String {
@@ -12,13 +16,19 @@ pub fn date_to_igc_filename_prefix(date: Date) -> String {
     let month = date.month() as u8;
     let day = date.day() as u8;
 
+    let month_character = match month {
+        1..=9 => char::from(b'0' + month),
+        10..=12 => char::from(b'A' + month - 10),
+        _ => unreachable!("Invalid month: {}", month),
+    };
+
     let day_character = match day {
         1..=9 => char::from(b'0' + day),
         10..=31 => char::from(b'A' + day - 10),
         _ => unreachable!("Invalid day of month: {}", day),
     };
 
-    format!("{last_digit_of_year}{month}{day_character}")
+    format!("{last_digit_of_year}{month_character}{day_character}")
 }
 
 #[cfg(test)]
@@ -34,8 +44,15 @@ mod tests {
         let date = Date::constant(2024, 1, 1);
         assert_eq!(date_to_igc_filename_prefix(date), "411");
 
+        // Test letter months (10-12)
+        let date = Date::constant(2023, 10, 9);
+        assert_eq!(date_to_igc_filename_prefix(date), "3A9");
+
+        let date = Date::constant(2023, 11, 9);
+        assert_eq!(date_to_igc_filename_prefix(date), "3B9");
+
         let date = Date::constant(2023, 12, 9);
-        assert_eq!(date_to_igc_filename_prefix(date), "3129");
+        assert_eq!(date_to_igc_filename_prefix(date), "3C9");
 
         // Test letter days (10-31)
         let date = Date::constant(2022, 7, 10);
